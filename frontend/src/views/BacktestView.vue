@@ -573,7 +573,7 @@ const runBacktest = async () => {
     results.value = null
     statusMessage.value = 'Submitting backtest request...'
     
-    const response = await fetch('http://127.0.0.1:8000/backtest', {
+    const response = await fetch('/backtest', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -622,7 +622,7 @@ const startStatusChecking = () => {
 const checkBacktestStatus = async () => {
   if (!currentBacktestId.value) return
   
-  const response = await fetch(`http://127.0.0.1:8000/backtest/${currentBacktestId.value}/status`)
+  const response = await fetch(`/backtest/${currentBacktestId.value}/status`)
   const data = await response.json()
   
   if (data.job_status) {
@@ -647,7 +647,7 @@ const fetchTradeHistory = async () => {
   if (!currentBacktestId.value) return
   
   try {
-    const response = await fetch(`http://127.0.0.1:8000/trades?backtest_id=${currentBacktestId.value}`)
+    const response = await fetch(`/trades?backtest_id=${currentBacktestId.value}`)
     if (!response.ok) {
       throw new Error(`HTTP error! status: ${response.status}`)
     }
@@ -671,7 +671,7 @@ const fetchResults = async () => {
   if (!currentBacktestId.value) return
   
   try {
-    const response = await fetch(`http://127.0.0.1:8000/backtest/${currentBacktestId.value}`)
+    const response = await fetch(`/backtest/${currentBacktestId.value}`)
     const data = await response.json()
     
     console.log('API Response:', data) // Debug log
