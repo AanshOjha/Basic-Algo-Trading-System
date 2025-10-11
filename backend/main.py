@@ -1,10 +1,7 @@
 from fastapi import FastAPI, BackgroundTasks, Query
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 from pydantic import BaseModel
 import uvicorn
-import os
 from strategy.ma_crossover import ma_crossover_strategy
 from strategy.bollinger_bands import bollinger_bands_strategy
 from config import settings
@@ -29,8 +26,6 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-
-app.mount("/assets", StaticFiles(directory="./static/assets"), name="assets")
 
 def get_strategy_data(
         strategy_name: str, 
@@ -377,30 +372,7 @@ async def delete_all_backtests():
         }
 
 # Serve the frontend at the root path
-@app.get("/")
-async def serve_frontend():
-    """Serve the main frontend page"""
-    static_path = "./static"
-    if os.path.exists(os.path.join(static_path, "index.html")):
-        return FileResponse(os.path.join(static_path, "index.html"))
-    return {"message": "Frontend not found. Make sure the frontend is built."}
-
-# Catch-all route for Single Page Application (SPA) routing
-@app.get("/{full_path:path}")
-async def serve_spa(full_path: str):
-    """
-    Serve the frontend for all non-API routes.
-    This allows Vue Router to handle client-side routing.
-    """
-    # Don't intercept API calls or static files
-    if full_path.startswith("api/") or full_path.startswith("static/") or full_path.startswith("docs") or full_path.startswith("redoc"):
-        return {"message": "Route not found"}
-    
-    # Serve the frontend index.html for all other routes
-    static_path = "./static"
-    if os.path.exists(os.path.join(static_path, "index.html")):
-        return FileResponse(os.path.join(static_path, "index.html"))
-    return {"message": "Frontend not found. Make sure the frontend is built."}
+# Backend API endpoints only - frontend served by Nginx
 
 # Run the application
 if __name__ == "__main__":

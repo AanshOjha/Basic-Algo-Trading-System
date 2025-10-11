@@ -1,0 +1,38 @@
+version: '3.8'
+
+services:
+  # Backend FastAPI service
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: algo-trading-backend
+    ports:
+      - "8000:8000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./backend:/app  # For development hot-reload (optional)
+    networks:
+      - algo-trading-network
+
+  # Frontend Vue.js + Nginx service  
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: algo-trading-frontend
+    ports:
+      - "3000:80"  # Nginx serves on port 80, map to 3000 on host
+    depends_on:
+      - backend
+    networks:
+      - algo-trading-network
+
+networks:
+  algo-trading-network:
+    driver: bridge
+
+# Optional: Add volumes for persistent data
+volumes:
+  backend_data:
